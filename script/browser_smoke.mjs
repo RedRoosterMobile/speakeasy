@@ -1,0 +1,27 @@
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
+const { chromium } = require(`${process.env.HOME}/.pi/browser-tools/node_modules/playwright`);
+
+const browser = await chromium.launch({ headless: true });
+const page = await browser.newPage();
+const errors = [];
+page.on("pageerror", (error) => errors.push(error.message));
+await page.goto("http://127.0.0.1:3000/");
+await page.waitForFunction(() => !document.querySelector("#generate").disabled);
+await page.locator("#text").fill("First sentence. Second sentence. Third sentence.");
+await page.locator("#generate").click();
+await page.waitForFunction(() => document.querySelector("#progress").value > 0.25, null, { timeout: 120_000 });
+await page.waitForFunction(() => document.querySelector("#status").textContent === "Done", null, { timeout: 120_000 });
+if (await page.locator("#download").isDisabled()) throw new Error("download was not enabled after playback");
+const download = page.waitForEvent("download");
+await page.locator("#download").click();
+const file = await download;
+await file.saveAs("/tmp/speakeasy-smoke.wav");
+await page.locator("#text").fill("Stop this long local stream. ".repeat(100));
+await page.locator("#generate").click();
+await page.waitForFunction(() => !document.querySelector("#stop").disabled, null, { timeout: 30_000 });
+await page.locator("#stop").click();
+await page.waitForFunction(() => document.querySelector("#status").textContent === "Stopped", null, { timeout: 30_000 });
+if (errors.length) throw new Error(errors.join("\n"));
+console.log("browser smoke passed: downloaded WAV after MLX playback and stopped a second stream");
+await browser.close();

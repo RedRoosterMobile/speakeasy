@@ -1,0 +1,30 @@
+# Local runtime state
+/.venv/
+/.pi/
+/log/*
+!/log/.keep
+/tmp/*
+!/tmp/.keep
+!/tmp/pids/
+!/tmp/pids/.keep
+
+# Secrets and local configuration
+/config/master.key
+.env*
+.DS_Store
+
+# Generated audio
+*.wav
+
+# Local model caches and weights
+/.cache/
+/models/
+/checkpoints/
+/weights/
+*.safetensors
+*.gguf
+*.onnx
+*.pt
+*.pth
+*.ckpt
+*.bin

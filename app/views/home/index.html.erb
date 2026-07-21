@@ -1,0 +1,13 @@
+<main>
+  <h1>SpeakEasy</h1>
+  <p id="status" role="status">Connecting…</p>
+  <progress id="progress" max="1" value="0" aria-label="Audio generation progress"></progress>
+  <label for="text">Text to speak</label>
+  <textarea id="text" maxlength="5000" autofocus placeholder="Write something worth hearing."></textarea>
+  <div class="controls">
+    <button id="generate" type="button" disabled>Generate</button>
+    <button id="stop" type="button" disabled>Stop</button>
+    <button id="download" type="button" disabled>Download WAV</button>
+  </div>
+</main>
+<script src="/speakeasy.js"></script>

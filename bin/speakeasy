@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Always launch Rails with the Ruby pinned by .ruby-version, even from a shell
+# whose default RVM Ruby differs.
+if [[ "$(ruby -e 'print RUBY_VERSION')" != "3.3.9" ]]; then
+  rvm_bin="$HOME/.rvm/bin/rvm"
+  [[ -x "$rvm_bin" ]] || { echo "Ruby 3.3.9 is required; install RVM or activate it first." >&2; exit 1; }
+  exec "$rvm_bin" ruby-3.3.9 do "$0" "$@"
+fi
+
+TTS_WORKER_URL="${TTS_WORKER_URL:-http://127.0.0.1:5056}"
+TTS_WORKER_PORT="${TTS_WORKER_PORT:-5056}"
+TTS_PYTHON="${TTS_PYTHON:-$PWD/.venv/bin/python}"
+TTS_SNAPSHOT="${TTS_SNAPSHOT:-$HOME/.cache/huggingface/hub/models--mlx-community--Qwen3-TTS-12Hz-0.6B-Base-bf16/snapshots/1eccf1cb2519b5a4e8a95b5f0544f3303568164f}"
+TTS_REFERENCE_AUDIO="${TTS_REFERENCE_AUDIO:-$HOME/Library/Application Support/sh.voicebox.app/profiles/d0c61f13-9754-4946-8829-c3902ed5b3e2/d394c866-0dfd-48a7-ab23-d08c2b264e47.wav}"
+owned_worker=""
+
+test -x "$TTS_PYTHON" || { echo "Missing MLX Python: $TTS_PYTHON" >&2; exit 1; }
+test -d "$TTS_SNAPSHOT" || { echo "Cached Qwen snapshot is missing: $TTS_SNAPSHOT" >&2; exit 1; }
+test -f "$TTS_REFERENCE_AUDIO" || { echo "Investmentpunk reference WAV is missing: $TTS_REFERENCE_AUDIO" >&2; exit 1; }
+
+if ! curl -fsS "$TTS_WORKER_URL/health" >/dev/null; then
+  HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 "$TTS_PYTHON" script/tts_worker.py --port "$TTS_WORKER_PORT" --snapshot "$TTS_SNAPSHOT" --reference-audio "$TTS_REFERENCE_AUDIO" >tmp/tts-worker.log 2>&1 &
+  owned_worker=$!
+  for _ in {1..60}; do curl -fsS "$TTS_WORKER_URL/health" >/dev/null && break; sleep 1; done
+fi
+curl -fsS "$TTS_WORKER_URL/health" >/dev/null || { cat tmp/tts-worker.log 2>/dev/null; exit 1; }
+
+cleanup() { test -z "$owned_worker" || kill "$owned_worker" 2>/dev/null || true; }
+trap cleanup EXIT INT TERM
+TTS_WORKER_URL="$TTS_WORKER_URL" bin/rails server
