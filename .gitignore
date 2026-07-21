@@ -1,6 +1,8 @@
 # Local runtime state
 /.venv/
 /.pi/
+__pycache__/
+*.py[cod]
 /log/*
 !/log/.keep
 /tmp/*

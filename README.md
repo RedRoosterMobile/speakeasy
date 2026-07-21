@@ -28,7 +28,7 @@ bin/speakeasy
 
 Open http://localhost:3000. `bin/speakeasy` starts `script/tts_worker.py`, waits for it to load and warm, then starts Rails. Press `Ctrl-C` to stop both processes. The worker runs offline (`HF_HUB_OFFLINE=1` and `TRANSFORMERS_OFFLINE=1`) after the one-time model download.
 
-The developer defaults point to a locally cached Investmentpunk profile. They are only for the original machine; new users should pass the three `TTS_*` values above. Voicebox is not required to run the app.
+The developer defaults point to a **custom Voicebox voice reference** created for this Qwen model on the original machine. It is not a built-in Qwen/MLX voice and is not included with this project. New users should create their own Voicebox reference (or use a WAV they have permission to use) and pass the three `TTS_*` values above. Voicebox is not required at runtime.
 
 The worker is localhost-only at `http://127.0.0.1:5056`. It streams NDJSON events containing 24 kHz mono signed-16-bit little-endian PCM (Base64 encoded for the Rails/ActionCable JSON path). Rails forwards the chunks unchanged and the browser schedules them through Web Audio. Stop signals the worker and closes Rails' response stream; the worker stops at the next streamed MLX chunk.
 

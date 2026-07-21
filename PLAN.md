@@ -85,12 +85,12 @@ A localhost Rails app with a vanilla-JS text box that starts playing Qwen3-TTS a
 
 - [x] Voicebox 0.3 was removed from the inference path. `script/tts_worker.py` loads MLX directly and serves localhost-only NDJSON PCM at `127.0.0.1:5056`.
 - [x] The selected cached MLX repository is `mlx-community/Qwen3-TTS-12Hz-0.6B-Base-bf16`.
-- [x] The selected predefined profile is `Investmentpunk` (`d0c61f13-9754-4946-8829-c3902ed5b3e2`), and `bin/speakeasy` warms it with the model before Rails starts.
+- [x] The selected custom Voicebox profile (`d0c61f13-9754-4946-8829-c3902ed5b3e2`) is warmed with the model before Rails starts.
 - [x] Direct MLX emits mono 16-bit PCM at 24 kHz. The selected 0.6B model yielded its first inference chunk at 0.30 s and produced 17.20 s of audio in 15.28 s (1.13× realtime). Rails logs first-worker and first-cable-chunk latency for each later request.
 - [x] Rails, `TtsChannel`, the PCM relay, native WebSocket client, and Web Audio scheduler are implemented. Rails now relays direct-MLX `started, format, pcm…, complete` events without WAV parsing or sentence grouping.
 - [x] Automated checks cover WAV parsing and ActionCable request-ID/text validation (`bin/rails test`); autoloading passes (`bin/rails zeitwerk:check`).
 - [x] Browser smoke test: Playwright loaded the local page, generated direct-MLX audio through the native WebSocket client, reached `Done`, and stopped a second long stream. Listening quality, worker restart, browser refresh, and Generate-while-busy remain manual checks.
-- [x] Direct MLX generation against the cached 0.6B Base model and Investmentpunk's reference WAV/transcript sustains realtime output. The profile conditioning is loaded once at worker boot and cached by MLX.
+- [x] Direct MLX generation against the cached 0.6B Base model and the custom voice reference WAV/transcript sustains realtime output. The profile conditioning is loaded once at worker boot and cached by MLX.
 - [x] `bin/speakeasy` re-executes through RVM Ruby 3.3.9 when the invoking shell has a different default Ruby.
 
 ## Deferred

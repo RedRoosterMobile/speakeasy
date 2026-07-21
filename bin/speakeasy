@@ -18,7 +18,7 @@ owned_worker=""
 
 test -x "$TTS_PYTHON" || { echo "Missing MLX Python: $TTS_PYTHON" >&2; exit 1; }
 test -d "$TTS_SNAPSHOT" || { echo "Cached Qwen snapshot is missing: $TTS_SNAPSHOT" >&2; exit 1; }
-test -f "$TTS_REFERENCE_AUDIO" || { echo "Investmentpunk reference WAV is missing: $TTS_REFERENCE_AUDIO" >&2; exit 1; }
+test -f "$TTS_REFERENCE_AUDIO" || { echo "Custom voice reference WAV is missing: $TTS_REFERENCE_AUDIO" >&2; exit 1; }
 
 if ! curl -fsS "$TTS_WORKER_URL/health" >/dev/null; then
   HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 "$TTS_PYTHON" script/tts_worker.py --port "$TTS_WORKER_PORT" --snapshot "$TTS_SNAPSHOT" --reference-audio "$TTS_REFERENCE_AUDIO" >tmp/tts-worker.log 2>&1 &

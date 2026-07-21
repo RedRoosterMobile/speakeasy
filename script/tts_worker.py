@@ -118,7 +118,7 @@ def main():
         print("pcm16 check passed")
         return
     if not args.snapshot.is_dir() or not args.reference_audio.is_file():
-        raise SystemExit("Cached model snapshot or Investmentpunk reference WAV is missing")
+        raise SystemExit("Cached model snapshot or custom voice reference WAV is missing")
     Handler.worker = Worker(args.snapshot, args.reference_audio, args.reference_text)
     print(f"Ready: {Handler.worker.model.sample_rate} Hz PCM", flush=True)
     ThreadingHTTPServer((args.host, args.port), Handler).serve_forever()
