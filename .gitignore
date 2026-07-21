@@ -8,6 +8,7 @@ __pycache__/
 /tmp/*
 !/tmp/.keep
 !/tmp/pids/
+/tmp/pids/*
 !/tmp/pids/.keep
 
 # Secrets and local configuration
